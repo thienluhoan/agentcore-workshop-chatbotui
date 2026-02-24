@@ -1,0 +1,221 @@
+CLOUD FRONT LÀ NỀN TẢNG HẠ TẦNG
+From Edge to Origin – Kiến trúc nền tảng
+1. Tổng Quan
+Mục tiêu
+Tài liệu này giúp bạn:
+Hiểu các thách thức khi sử dụng CDN
+Biết cách CloudFront giải quyết các vấn đề đó
+Hiểu cách CloudFront hoạt động
+Nắm được các năng lực về Chi phí – Bảo mật – Hiệu năng – Độ sẵn sàng
+Áp dụng Best Practices
+2. Những Thách Thức Phổ Biến
+2.1 Rủi ro chi phí
+Khách hàng thường lo:
+“Tháng này có bị hóa đơn CDN lên đến $100,000 không?”
+Traffic tăng đột biến (viral)
+DDoS attack làm tăng chi phí
+Billing theo usage khó dự đoán
+Không forecast được chi phí hàng tháng
+2.2 Traffic biến động
+Lưu lượng truy cập không ổn định
+Có thể tăng đột ngột
+Tấn công DDoS
+Bot traffic
+Brute-force
+3. Nhóm Khách Hàng Mục Tiêu
+1. Chủ website nhỏ
+Cần bảo mật cơ bản
+Cần cải thiện hiệu năng nội dung thay đổi thường xuyên
+2. Doanh nghiệp
+Cần chống DDoS nâng cao
+Cần kiểm soát bảo mật chi tiết
+Cần origin riêng trong VPC (không public)
+3. Doanh nghiệp đang scale
+Cần độ trễ thấp toàn cầu
+Cần failover origin
+Giảm chi phí compute & database
+4. Kiến Trúc Giải Pháp
+Các dịch vụ chính:
+Amazon CloudFront – CDN & Edge
+AWS WAF – Web Application Firewall
+Amazon S3 – Lưu trữ object
+Amazon Route 53 – DNS & health routing
+Amazon CloudWatch – Monitoring & logging
+5. Mô Hình Giá Cố Định (Fixed-Price)
+Thay vì usage-based khó đoán:
+Bao gồm:
+CDN
+WAF
+DDoS Protection
+DNS
+Logging
+Storage credit
+Lợi ích:
+Chi phí minh bạch
+Không overage
+Không spike hóa đơn
+Dễ nâng cấp theo tier
+6. AWS Global Edge Network
+700+ điểm hiện diện (PoPs)
+50+ quốc gia
+100+ thành phố
+Backbone riêng của AWS
+Peering trực tiếp với ISP
+Mạng 400GbE dự phòng
+7. Bảo Mật
+7.1 Chống DDoS
+CloudFront bảo vệ:
+Inline mitigation
+SYN proxy chống SYN flood
+Routing tự động
+Shield Advanced
+Shield Response Team 24/7
+Ưu điểm:
+Distributed defense (chặn gần nguồn tấn công)
+Không phải chờ 3–4 phút như ELB
+7.2 Bảo Vệ Origin
+VPC Origin
+ALB private subnet
+CloudFront tạo ENI
+Origin không public internet
+Origin Access Control (OAC)
+Ký request bằng credential ngắn hạn
+S3 private
+Lambda URL
+Media Package
+Custom Origin Protection
+Chỉ allow IP CloudFront
+Secret header xác thực
+7.3 HTTPS & TLS
+TLS 1.3
+ECDSA certificate
+Thư viện TLS s2n
+Hỗ trợ Post-Quantum
+Tự động cấp chứng chỉ
+7.4 Mutual TLS (mTLS)
+Xác thực certificate client
+Dùng cho:
+Financial APIs
+Ứng dụng proprietary
+mTLS đến origin
+7.5 Kiểm soát truy cập người dùng
+Geo restriction
+Signed URL
+Signed Cookie
+Giới hạn IP
+Giới hạn thời gian truy cập
+8. Tối Ưu Chi Phí
+8.1 Data Transfer miễn phí từ AWS origin
+Traffic từ AWS region → CloudFront = miễn phí
+8.2 Giảm tải origin
+Ví dụ WordPress trên EC2:
+Trường hợp	CPU
+Không dùng CF	5%
+Có CF	1%
+→ Giảm chi phí compute
+8.3 HTTP Compression
+Ví dụ:
+44.3 kB → 8.0 kB
+Giảm 82%
+Cách bật:
+Behaviors → Compress Objects Automatically → Yes
+9. Độ Sẵn Sàng & Resiliency
+9.1 Caching
+Cache theo TTL
+Trả stale content nếu origin lỗi
+Cache error response
+9.2 Origin Failover
+Primary origin
+Secondary origin
+Auto failover
+9.3 Route 53 Health-based Routing
+Kiểm tra health
+Tự động chuyển traffic khi origin lỗi
+10. Tối Ưu Hiệu Năng
+10.1 Multi-layer caching
+PoP
+Regional Edge Cache
+Origin Shield (optional)
+Request collapsing
+10.2 HTTP/3 (QUIC)
+Multiplexing
+Parallel download
+Không giới hạn 4 connection như HTTP/1.1
+10.3 Persistent Connection
+Không lặp TCP handshake
+Tối ưu congestion window
+Giảm latency
+10.4 AWS Backbone
+Không phụ thuộc internet public
+Định tuyến ổn định
+Độ trễ thấp
+11. Edge Compute
+CloudFront Functions
+Dùng cho:
+Redirect
+A/B testing
+Geo-based redirect
+Device-based delivery
+Rate limiting
+Mock API
+Health check
+Lambda@Edge
+Logic phức tạp hơn
+Heder manipulation
+Authentication
+12. Use Cases
+Static Website
+Cache cao
+Giảm load origin
+Full Website Delivery
+Global performance
+Shield/WAF protection
+HA cao
+API Acceleration
+Reuse connection
+Selective caching
+Media Streaming
+Scale không giới hạn
+Hàng triệu viewer đồng thời
+Chi phí tối ưu
+Large File Download
+Range request
+Resume download
+Tiết kiệm 80–90% chi phí
+13. Best Practices
+1. End-to-End Visibility
+Monitor:
+Real User Monitoring
+Internet Monitoring
+CDN metrics
+Compute
+Database
+2. Tối đa hóa caching
+Normalize cache key
+Cache dynamic HTML TTL ngắn
+Cache private content ở browser
+Cache lỗi 403/405
+stale-while-error
+3. Chặn request xấu
+Dùng WAF:
+Block pattern độc hại
+Rate limit
+Lọc HTTP verb
+Lọc body length
+4. Offload logic ra Edge
+CORS
+HSTS
+CSP
+Redirect login
+Geo cookie
+5. Automatic Failover
+Route53 health routing
+CloudFront Origin Group
+14. Kết Luận
+CloudFront không chỉ là CDN mà là:
+Lớp bảo mật
+Lớp tối ưu chi phí
+Lớp tăng hiệu năng
+Lớp tăng resiliency
+Edge compute platform
+Nó có thể trở thành Foundation Layer cho toàn bộ hệ thống Web, API, Media, SaaS.
